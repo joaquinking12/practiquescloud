@@ -25,7 +25,7 @@ Desplegar amb **Terraform** una infraestructura a AWS formada per:
 
 ```
 pt-1-5/
-├── assets/          # Diagrama i captures de l'execució
+├── assets/          # Diagrama, captures de VS Code i de la consola d'AWS
 ├── README.md        # Aquest document
 ├── main.tf          # Recursos: VPC, subxarxes, IGW, rutes, SG, EC2 i S3
 ├── variables.tf     # Les 9 variables de l'exercici
@@ -128,8 +128,10 @@ terraform plan -out=tfplan
 # 4. Crear la infraestructura
 terraform apply tfplan
 
-# (Opcional) Restringir l'SSH a la IP de casa / institut
-terraform apply -var "my_ip=$(curl -s https://checkip.amazonaws.com)/32"
+# (Opcional) Restringir l'SSH a la IP de casa / institut i no crear el bucket
+export TF_VAR_my_ip="$(curl -s https://checkip.amazonaws.com)/32"
+export TF_VAR_create_s3_bucket=false
+terraform apply
 
 # 5. Consultar les sortides
 terraform output
@@ -144,52 +146,95 @@ terraform destroy
 
 ## 6. Captures de l'execució
 
-### 6.1 `terraform init`
+### 6.1 Codi a Visual Studio Code
+
+`variables.tf` amb les 9 variables:
+![variables.tf a VS Code](assets/09-codi-variables-tf.png)
+
+`outputs.tf`:
+![outputs.tf a VS Code](assets/10-codi-outputs-tf.png)
+
+### 6.2 Terraform des del terminal de VS Code
+
+#### `terraform init`
 ![terraform init](assets/01-terraform-init.png)
 
-### 6.2 `terraform validate`
+#### `terraform fmt -check` i `terraform validate`
 ![terraform validate](assets/02-terraform-validate.png)
 
-### 6.3 `terraform plan` – 15 recursos
+#### `terraform plan`
+Un cop desplegada la infraestructura, el `plan` confirma que la infraestructura real coincideix amb el codi (*No changes*).
+L'SSH s'ha restringit a la meva IP pública amb `TF_VAR_my_ip` (vegeu l'apartat 5).
 ![terraform plan](assets/03-terraform-plan.png)
 
-### 6.4 `terraform apply` final i outputs
-Aplicat amb `my_ip` = la meva IP pública (SSH restringit) i `create_s3_bucket = false` (vegeu l'apartat 7).
-![terraform apply i outputs](assets/07-terraform-apply-outputs.png)
+#### `terraform apply` i outputs
+![terraform apply](assets/04-terraform-apply.png)
 
-### 6.5 Verificació a AWS: VPC i subxarxes
-Les públiques assignen IP pública automàticament (`True`) i les privades no (`False`). Els CIDR no se solapen.
-![VPC i subxarxes](assets/08-aws-vpc-subxarxes.png)
+#### `terraform state list` – 15 recursos
+![terraform state list](assets/05-terraform-state-list.png)
 
-### 6.6 Verificació a AWS: Internet Gateway i taula de rutes
-La ruta `0.0.0.0/0` va a l'IGW i està associada només a les dues subxarxes públiques.
-![IGW i rutes](assets/09-aws-igw-rutes.png)
+#### `terraform output`
+IDs i IPs de totes les instàncies. Les privades no tenen IP pública. El nom del bucket està protegit quan `create_s3_bucket = false`.
+![terraform output](assets/06-terraform-output.png)
 
-### 6.7 Verificació a AWS: Security Group
-![Security Group](assets/10-aws-security-group.png)
+### 6.3 Verificació a la consola d'AWS
 
-### 6.8 Verificació a AWS: instàncies EC2
-Dues públiques (amb IP pública) i dues privades (sense IP pública), una per subxarxa.
-![Instàncies EC2](assets/11-aws-instancies-ec2.png)
+#### VPC `pt-1-5-vpc` (10.0.0.0/16)
+![VPC](assets/aws-01-vpc.png)
 
-### 6.9 `terraform state list`
-![terraform state list](assets/12-terraform-state-list.png)
+#### Mapa de recursos de la VPC
+Les 4 subxarxes repartides en dues zones, la taula de rutes pública i l'Internet Gateway.
+![Mapa de recursos](assets/aws-02-vpc-mapa-recursos.png)
+
+#### Subxarxes
+Públiques: 10.0.0.0/24 i 10.0.1.0/24. Privades: 10.0.2.0/24 i 10.0.3.0/24. Sense solapament.
+![Subxarxes](assets/aws-03-subxarxes.png)
+
+#### Internet Gateway
+Connectat (*Attached*) a la VPC i amb els tags `Name` i `Project`.
+![Internet Gateway](assets/aws-04-internet-gateway.png)
+
+#### Taula de rutes pública
+Ruta `0.0.0.0/0` cap a l'Internet Gateway:
+![Rutes](assets/aws-05-taula-rutes.png)
+
+Associada només a les dues subxarxes públiques. Les privades fan servir la taula principal, sense sortida a Internet:
+![Associacions de la taula de rutes](assets/aws-06-taula-rutes-associacions.png)
+
+#### Security Group `pt-1-5-sg`
+Regles d'entrada: SSH només des de la meva IP (ocultada a la captura), ICMP només des de la VPC i HTTP des de qualsevol lloc.
+![Regles d'entrada](assets/aws-07-security-group-entrada.png)
+
+Regla de sortida: tot el tràfic cap a `0.0.0.0/0`.
+![Regles de sortida](assets/aws-08-security-group-sortida.png)
+
+#### Instàncies EC2
+4 instàncies `t3.micro` en execució, una per subxarxa.
+![Instàncies](assets/aws-09-instancies.png)
+
+Instància pública (amb IP pública, a `pt-1-5-public-subnet-1`):
+![Instància pública](assets/aws-10-instancia-publica.png)
+
+Instància privada (sense IP pública, a `pt-1-5-private-subnet-1`):
+![Instància privada](assets/aws-11-instancia-privada.png)
 
 ---
 
 ## 7. Incidència: bucket S3 a AWS Academy
 
-Amb `create_s3_bucket = true`, Terraform **crea el bucket correctament**, però després el proveïdor d'AWS intenta llegir-ne la configuració *Object Lock* (`s3:GetBucketObjectLockConfiguration`). El compte d'**AWS Academy** ho té prohibit amb una *Service Control Policy* (SCP) de l'organització, i Terraform acaba amb un error `AccessDenied`.
+Amb `create_s3_bucket = true`, Terraform **crea el bucket correctament**, però després el proveïdor d'AWS intenta llegir-ne la configuració *Object Lock* (`s3:GetBucketObjectLockConfiguration`). El compte d'**AWS Academy** ho té prohibit amb una *Service Control Policy* (SCP) de l'organització, i Terraform acaba amb un error `AccessDenied`:
 
-![Error S3 a AWS Academy](assets/05-s3-error-academy.png)
+![Error S3 a AWS Academy](assets/07-s3-error-academy.png)
 
 S'ha comprovat que:
 - Passa amb **totes** les versions del proveïdor (4.x, 5.x i 6.x) i a **totes** les regions (us-east-1 i us-west-2). Per tant, és una restricció del compte d'Academy, no un error del codi.
-- El bucket **sí que es crea a AWS**, amb el nom i els tags correctes:
+- El bucket **sí que es crea a AWS** amb el nom `pt-1-5-bucket-...` (nom del projecte en minúscules):
 
-![Bucket creat a AWS](assets/06-s3-bucket-creat-a-aws.png)
+![Bucket creat (AWS CLI)](assets/08-s3-bucket-creat.png)
 
-Per deixar l'entorn en un estat net, el bucket s'ha tret de l'estat (`terraform state rm`), s'ha esborrat i la infraestructura s'ha tornat a aplicar amb `create_s3_bucket = false`. Així també es comprova que el condicional funciona: no es crea cap bucket i l'output `s3_bucket_name` no falla.
+![Bucket creat (consola S3)](assets/aws-12-s3-bucket.png)
+
+Per deixar l'entorn en un estat net, el bucket s'ha tret de l'estat (`terraform state rm`), s'ha esborrat i la infraestructura es manté amb `create_s3_bucket = false`. Així també es comprova que el condicional funciona: no es crea cap bucket i l'output `s3_bucket_name` no falla.
 
 En un compte d'AWS normal (sense aquesta SCP), `terraform apply` amb `create_s3_bucket = true` funciona sense canviar res del codi.
 

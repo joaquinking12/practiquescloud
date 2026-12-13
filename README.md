@@ -39,7 +39,8 @@ practiquescloud/
 ├── pt-1-5/
 │   ├── assets/
 │   │   ├── 00-diagrama-infraestructura.svg
-│   │   ├── 01-terraform-init.png … 12-terraform-state-list.png
+│   │   ├── 01-terraform-init.png … 10-codi-outputs-tf.png   (VS Code)
+│   │   └── aws-01-vpc.png … aws-12-s3-bucket.png            (consola AWS)
 │   ├── README.md
 │   ├── main.tf
 │   ├── variables.tf
@@ -125,7 +126,7 @@ Els README de cada exercici inclouen el pas a pas, els diagrames de topologia (d
 
 - Exercici 1: llistat de les 2 instàncies i detall d'una instància.
 - Exercici 2: VPC, mapa de recursos, les 3 subxarxes amb CIDR i AZ, les 6 instàncies en execució i detall d'una instància.
-- Pt1.5: diagrama de la infraestructura, `terraform init/validate/plan/apply`, verificació amb AWS CLI de la VPC, subxarxes, IGW i rutes, Security Group i instàncies, i l'explicació de la limitació del bucket S3 a AWS Academy.
+- Pt1.5: diagrama de la infraestructura, codi i execució de Terraform (`init`, `validate`, `plan`, `apply`, `state list`, `output`) al terminal de VS Code, captures reals de la consola AWS (VPC i mapa de recursos, subxarxes, Internet Gateway, taula de rutes i associacions, Security Group, instàncies i S3) i l'explicació de la limitació del bucket S3 a AWS Academy.
 - Pt2.2: topologia de la infraestructura, captures reals de la consola AWS (VPC, subxarxes, taules de rutes, Security Group i instàncies), validació de Terraform, llistat de recursos de l'estat, outputs i proves SSH/ping.
 
 ## Autor

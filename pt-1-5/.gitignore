@@ -1,0 +1,8 @@
+# Fitxers locals de Terraform (no s'han de pujar a GitHub)
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+*.tfplan
+tfplan

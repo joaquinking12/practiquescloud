@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="900" height="640" fill="#ffffff"/>
+
+  <!-- Internet -->
+  <rect x="380" y="14" width="140" height="40" rx="20" fill="#eef2f7" stroke="#5a6b7d"/>
+  <text x="450" y="39" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2d3d">Internet</text>
+
+  <!-- Region -->
+  <rect x="20" y="80" width="860" height="545" rx="8" fill="none" stroke="#147eba" stroke-dasharray="6 4"/>
+  <text x="34" y="102" font-size="14" font-weight="600" fill="#147eba">AWS · Regió us-east-1 (var.region)</text>
+
+  <!-- S3 (conditional) -->
+  <rect x="690" y="112" width="170" height="70" rx="6" fill="#eaf6ea" stroke="#3f8624" stroke-dasharray="5 3"/>
+  <text x="775" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#2d6a1a">Bucket S3</text>
+  <text x="775" y="157" text-anchor="middle" font-size="11.5" fill="#2d6a1a">count = create_s3_bucket ? 1 : 0</text>
+  <text x="775" y="173" text-anchor="middle" font-size="11.5" fill="#2d6a1a">pt-1-5-bucket-xxxx</text>
+
+  <!-- VPC -->
+  <rect x="40" y="196" width="820" height="414" rx="8" fill="#f7f3fc" stroke="#8c4fff"/>
+  <text x="54" y="218" font-size="14" font-weight="600" fill="#6b33cc">VPC pt-1-5-vpc · 10.0.0.0/16 (var.vpc_cidr)</text>
+
+  <!-- IGW -->
+  <rect x="385" y="128" width="130" height="44" rx="6" fill="#fff4e5" stroke="#d97706"/>
+  <text x="450" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">Internet Gateway</text>
+  <text x="450" y="164" text-anchor="middle" font-size="11" fill="#92400e">pt-1-5-igw</text>
+  <line x1="450" y1="54" x2="450" y2="126" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Route table -->
+  <rect x="330" y="232" width="240" height="44" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="450" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">Taula de rutes pública</text>
+  <text x="450" y="268" text-anchor="middle" font-size="11" fill="#92400e">0.0.0.0/0 → IGW</text>
+  <line x1="450" y1="172" x2="450" y2="230" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- AZ columns -->
+  <text x="235" y="300" text-anchor="middle" font-size="12.5" fill="#555">Zona us-east-1a</text>
+  <text x="665" y="300" text-anchor="middle" font-size="12.5" fill="#555">Zona us-east-1b</text>
+
+  <!-- Public subnets -->
+  <rect x="70" y="310" width="330" height="120" rx="6" fill="#e9f5ee" stroke="#2e8b57"/>
+  <text x="84" y="332" font-size="13" font-weight="600" fill="#1d5e3a">Subxarxa pública 1 · 10.0.0.0/24</text>
+  <rect x="500" y="310" width="330" height="120" rx="6" fill="#e9f5ee" stroke="#2e8b57"/>
+  <text x="514" y="332" font-size="13" font-weight="600" fill="#1d5e3a">Subxarxa pública 2 · 10.0.1.0/24</text>
+  <line x1="400" y1="276" x2="300" y2="308" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="500" y1="276" x2="600" y2="308" stroke="#444" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+  <!-- Public EC2 -->
+  <rect x="100" y="346" width="270" height="68" rx="5" fill="#ffffff" stroke="#e07b00"/>
+  <text x="235" y="368" text-anchor="middle" font-size="13" font-weight="600" fill="#9a4f00">EC2 pt-1-5-public-ec2-1 (t3.micro)</text>
+  <text x="235" y="386" text-anchor="middle" font-size="11.5" fill="#333">IP privada 10.0.0.x · amb IP pública</text>
+  <text x="235" y="403" text-anchor="middle" font-size="11" fill="#666">SG: pt-1-5-sg</text>
+  <rect x="530" y="346" width="270" height="68" rx="5" fill="#ffffff" stroke="#e07b00"/>
+  <text x="665" y="368" text-anchor="middle" font-size="13" font-weight="600" fill="#9a4f00">EC2 pt-1-5-public-ec2-2 (t3.micro)</text>
+  <text x="665" y="386" text-anchor="middle" font-size="11.5" fill="#333">IP privada 10.0.1.x · amb IP pública</text>
+  <text x="665" y="403" text-anchor="middle" font-size="11" fill="#666">SG: pt-1-5-sg</text>
+
+  <!-- Private subnets -->
+  <rect x="70" y="446" width="330" height="120" rx="6" fill="#eef1f6" stroke="#4a6fa5"/>
+  <text x="84" y="468" font-size="13" font-weight="600" fill="#2c4a75">Subxarxa privada 1 · 10.0.2.0/24</text>
+  <rect x="500" y="446" width="330" height="120" rx="6" fill="#eef1f6" stroke="#4a6fa5"/>
+  <text x="514" y="468" font-size="13" font-weight="600" fill="#2c4a75">Subxarxa privada 2 · 10.0.3.0/24</text>
+
+  <!-- Private EC2 -->
+  <rect x="100" y="482" width="270" height="68" rx="5" fill="#ffffff" stroke="#e07b00"/>
+  <text x="235" y="504" text-anchor="middle" font-size="13" font-weight="600" fill="#9a4f00">EC2 pt-1-5-private-ec2-1 (t3.micro)</text>
+  <text x="235" y="522" text-anchor="middle" font-size="11.5" fill="#333">IP privada 10.0.2.x · sense IP pública</text>
+  <text x="235" y="539" text-anchor="middle" font-size="11" fill="#666">SG: pt-1-5-sg</text>
+  <rect x="530" y="482" width="270" height="68" rx="5" fill="#ffffff" stroke="#e07b00"/>
+  <text x="665" y="504" text-anchor="middle" font-size="13" font-weight="600" fill="#9a4f00">EC2 pt-1-5-private-ec2-2 (t3.micro)</text>
+  <text x="665" y="522" text-anchor="middle" font-size="11.5" fill="#333">IP privada 10.0.3.x · sense IP pública</text>
+  <text x="665" y="539" text-anchor="middle" font-size="11" fill="#666">SG: pt-1-5-sg</text>
+
+  <!-- SG legend -->
+  <text x="450" y="592" text-anchor="middle" font-size="12" fill="#444">Security Group pt-1-5-sg: HTTP 80 ← 0.0.0.0/0 · SSH 22 ← var.my_ip · ICMP ← 10.0.0.0/16 · sortida: tot → 0.0.0.0/0</text>
+</svg>
